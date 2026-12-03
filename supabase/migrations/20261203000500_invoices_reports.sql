@@ -214,6 +214,7 @@ begin
   else
     -- Dues outstanding: the app login is removed, the debt record is kept (disclosed in the privacy policy).
     v_paths := '{}';
+    -- (households_phone_offline_unique ignores these rows, so a same-phone offline household can't block this.)
     update public.households set auth_user_id = null, app_account_deleted_at = now(), link_candidate_id = null
      where id = h.id;
     v_outcome := 'retained_dues';

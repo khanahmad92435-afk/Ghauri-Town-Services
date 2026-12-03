@@ -96,9 +96,10 @@ create table public.households (
 -- One active app account per phone number.
 create unique index households_phone_app_unique on public.households (phone)
   where auth_user_id is not null and status in ('pending', 'approved', 'suspended');
--- One offline (admin-created / app-deleted-with-dues) household per phone number.
+-- One offline (admin-created) household per phone number. Households kept only because the app account
+-- was deleted with dues outstanding are excluded, so they can never block a deletion or a new registration.
 create unique index households_phone_offline_unique on public.households (phone)
-  where auth_user_id is null and status in ('approved', 'suspended');
+  where auth_user_id is null and status in ('approved', 'suspended') and app_account_deleted_at is null;
 create index households_status_idx on public.households (status);
 create index households_address_key_idx on public.households (address_key);
 

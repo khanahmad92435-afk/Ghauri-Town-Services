@@ -40,6 +40,7 @@ begin
   -- Same phone as an offline household -> admin decides whether to link. Never linked automatically.
   select o.id into v_candidate from public.households o
    where o.phone = v_phone and o.auth_user_id is null and o.status in ('approved', 'suspended')
+   order by (o.app_account_deleted_at is not null) desc, o.created_at   -- a returning resident's own old record first
    limit 1;
 
   begin
