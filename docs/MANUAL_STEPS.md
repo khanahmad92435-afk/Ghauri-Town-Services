@@ -1,66 +1,421 @@
 # Manual steps (the parts that need your hands)
 
-Do the steps in order. After each **REPORT BACK** line, send me what it asks for.
+Do the steps in order. Each step says where to click and what to type. After a **REPORT BACK** line, send
+me what it asks for, if anything.
 
-> **Never send me (or paste anywhere):** the Supabase `service_role` / secret key, the database password,
-> the Firebase service-account JSON key, your keystore or its passwords. Those stay only on your laptop or
-> in the Supabase dashboard. If one is ever pasted somewhere public, tell me and we rotate it.
+> **Never send me (or paste anywhere public):** the Supabase `secret` / `service_role` key, the database
+> password, the Google OAuth **client secret**, the Firebase service-account JSON file, your keystore or
+> its passwords. They go only into the dashboards named below or stay on your laptop. If one ever leaks,
+> tell me and we rotate it.
 
----
+Words used below:
 
-## Part A — do now
-
-### A1. Create the Supabase project (5 minutes, free, no card)
-
-1. Open <https://supabase.com> → **Start your project** → sign in with **GitHub** (muAbdullah78) or Google
-   (muabdullah9987@gmail.com). Either is fine. Use the same one forever.
-2. If it asks you to create an **organization**: name `Ghauri Town Services`, type *Personal*, plan **Free**.
-3. Click **New project**:
-   - Name: `ghauri-town-services`
-   - Database password: click **Generate a password**, then **copy it into a password manager or a safe
-     note on your laptop**. Do not send it to me.
-   - Region: **South Asia (Mumbai)**. This is the closest to Islamabad, so the app is fastest from there.
-   - Click **Create new project** and wait 1–2 minutes.
-4. Open **Project Settings → API Keys** (or **Settings → API**). Find:
-   - **Project URL**, which looks like `https://abcdefghijkl.supabase.co`
-   - **Publishable key** (older name: **anon public** key), a long string starting `sb_publishable_` or `eyJ`
-
-**REPORT BACK:** the Project URL and the publishable/anon key. These two are public by design (they ship
-inside the app), so sending them is safe. Do **not** send the `secret`/`service_role` key.
-
-### A2. Start recruiting 12 closed-test testers (critical path)
-
-Your Play account is a personal account created in 2026, so Google requires **at least 12 testers opted
-in for 14 days in a row** before you can publish to everyone. Ask 12–15 real Ghauri Town residents
-(family, neighbours, regular customers) for the **Gmail address they use on their Android phone**. Keep
-the list in a note. You'll add them in Play Console later (Part C).
-
-**REPORT BACK:** "I have N testers" (you don't need to send their emails yet).
-
-### A3. Answer three operating questions
-
-These become your defaults. You can change them any time in Settings.
-
-1. How many tanker vehicles deliver **at the same time** on a normal day? (1, 2, 3…)
-2. On average, how many minutes does one delivery take, door to door, including travel back to the plant?
-3. What time should booking for a day close (cutoff)? For example 5:00 PM that same day, or 10:00 PM the night before.
-
-> Why I'm asking: the old defaults (start 7:00 AM, 15 min per delivery, 100 per day, 1 vehicle) don't
-> fit in a day. 100 × 15 min = 25 hours, so the last resident would be told "approx. 8:00 AM tomorrow".
-> With the number of vehicles, the delivery windows become realistic.
-
-### A4. Confirm the Android app ID
-
-The app's permanent ID on Google Play will be **`com.ghauritown.services`**. It can never be changed
-after the first upload. **REPORT BACK:** "OK", or the ID you want instead.
+- **`<ref>`**: your Supabase project ref, the `abcdefghijkl` part of `https://abcdefghijkl.supabase.co`.
+- **`<site>`**: your Firebase Hosting address, for example `https://ghauri-town.web.app`.
+- **Terminal**: in VS Code, **Terminal → New Terminal**. Commands are typed there, one block at a time.
 
 ---
 
-## Part B — after I finish the admin console (I'll tell you)
+## Part A — accounts and decisions (done)
 
-You'll paste the database into Supabase, connect Google sign-in, and make your account the super admin.
-I'll write those numbered steps when we get there, so they match the exact screens.
+- A1. Supabase project created (region Mumbai, free plan). Keep the database password in your password manager.
+- A2. 12+ closed-test testers ready.
+- A3. Operating defaults: 10–20 tanker trips a day, 40–60 minutes per delivery, start time and cutoff set by
+  the admin in **Settings** (the app ships with safe defaults you can change at any time).
+- A4. Android app ID: **`com.ghauritown.services`** (permanent).
 
-## Part C — Play Store (later)
+---
 
-Signing key, Play Console listing, Data safety, closed test, production. Numbered steps will come at that point.
+## Part B — set up the backend, sign-in, push and the admin console
+
+### B0. Install the tools on your laptop (once)
+
+1. **Git**: <https://git-scm.com/downloads> (accept the defaults).
+2. **Node.js 22 LTS**: <https://nodejs.org> (accept the defaults).
+3. **Flutter 3.47** (stable): follow <https://docs.flutter.dev/get-started/install> for your OS and choose
+   **Android** as the target. This installs **Android Studio**. Open Android Studio once and let it
+   download the Android SDK.
+4. In VS Code install the extensions **Flutter** and **Dart**.
+5. Close and reopen VS Code, then check everything in the terminal:
+
+```bash
+git --version
+```
+
+```bash
+node --version
+```
+
+```bash
+flutter doctor --android-licenses
+```
+
+```bash
+flutter doctor
+```
+
+`flutter doctor` must show a green tick for **Flutter** and **Android toolchain**. (Chrome, Visual Studio or
+Xcode warnings don't matter.)
+
+6. Get the code:
+
+```bash
+git clone https://github.com/khanahmad92435-afk/ghauri-town-services.git
+```
+
+```bash
+cd ghauri-town-services
+```
+
+```bash
+git checkout claude/nifty-hypatia-nmdkxn
+```
+
+Open this folder in VS Code (**File → Open Folder**). All later commands run from this folder unless a
+step says `cd` somewhere else.
+
+### B1. Put the database into Supabase
+
+1. In the terminal, log in to Supabase. A browser opens; approve it:
+
+```bash
+npx supabase login
+```
+
+2. Link this folder to your project (replace `<ref>`). When asked, paste the **database password** from
+   your password manager. It stays on your laptop.
+
+```bash
+npx supabase link --project-ref <ref>
+```
+
+3. Create all tables, rules, functions and scheduled jobs:
+
+```bash
+npx supabase db push
+```
+
+   It lists 8 migrations and asks to confirm. Type `Y`. It should end with `Finished supabase db push`.
+
+4. Check: Supabase dashboard → **Table Editor** shows tables such as `households`, `bookings` and
+   `ledger_entries`. **Database → Extensions** shows **pg_cron** and **pg_net** enabled.
+
+> If `db push` stops with an error, copy the **whole error text** (it never contains your password) and
+> send it to me. Don't edit the SQL files yourself.
+
+### B2. Create the Firebase project (push notifications and website hosting)
+
+1. Open <https://console.firebase.google.com> with the Google account that will own the app.
+2. **Create a project** → name `Ghauri Town Services` → Google Analytics **off** → **Create**.
+   It stays on the free **Spark** plan; don't upgrade.
+3. Note the **Project ID** shown under the name, for example `ghauri-town-services`.
+4. **Add the Android app.** On the project home click the **Android** icon:
+   - Package name: `com.ghauritown.services`
+   - App nickname: `Ghauri Town`
+   - Leave SHA-1 empty for now. Click **Register app**.
+   - **Download `google-services.json`** and put it in `mobile/android/app/` (next to `build.gradle.kts`).
+     Git ignores it on purpose.
+   - Click **Next** through the remaining screens. The Gradle setup is already done.
+5. **Service account for push.** ⚙ **Project settings → Service accounts → Generate new private key →
+   Generate key**. A `.json` file downloads. Treat it like a password: don't email or upload it. You'll
+   paste its contents in B5.
+
+### B3. Google sign-in (Google Cloud OAuth clients)
+
+Firebase created a Google Cloud project with the same name. Use it.
+
+1. Open <https://console.cloud.google.com>, pick the project **Ghauri Town Services** at the top.
+2. **APIs & Services → OAuth consent screen** (may be called **Google Auth Platform → Branding**):
+   - User type **External**. App name `Ghauri Town Services`. Support email and developer email:
+     `mandankhan0098@gmail.com`.
+   - Authorised domains: `supabase.co` and `web.app`.
+   - Scopes: only the default `openid`, `email` and `profile`. Add no others; then Google needs no review.
+   - **Audience / Publishing status → Publish app** (to **In production**). While it is in "Testing", only
+     listed test users can sign in.
+3. **Credentials → Create credentials → OAuth client ID → Web application**:
+   - Name `Supabase (web)`.
+   - **Authorised redirect URIs**: `https://<ref>.supabase.co/auth/v1/callback`
+   - **Create**. Copy the **Client ID** (ends with `.apps.googleusercontent.com`) and the **Client secret**.
+     The client secret goes only into Supabase in B4.
+4. **Create credentials → OAuth client ID → Android**, for your laptop's debug build:
+   - Package name `com.ghauritown.services`.
+   - SHA-1: print your debug SHA-1 with the command below and copy the `SHA1:` line.
+
+```bash
+cd mobile/android
+```
+
+```bash
+./gradlew signingReport
+```
+
+   (On Windows use `gradlew signingReport`. The first run downloads Gradle and takes a few minutes. Look for
+   `Variant: debug` → `SHA1:`. Then `cd ../..` to go back.)
+
+   You'll add **two more** Android clients in Part C (upload key and Play signing key). Without them,
+   sign-in fails on builds installed from the Play Store.
+
+### B4. Connect Google sign-in to Supabase
+
+1. Supabase dashboard → **Authentication → Sign In / Providers → Google** → enable.
+   - **Client IDs**: the **Web** client ID from B3.3.
+   - **Client Secret**: the web client secret from B3.3.
+   - Leave **Skip nonce checks** off. (Turn it on only if app sign-in later fails with an error mentioning
+     "nonce".)
+   - **Save**.
+2. **Authentication → URL Configuration**:
+   - **Site URL**: `<site>` (from B2.3 the address is `https://<firebase-project-id>.web.app`).
+   - **Redirect URLs**: add `<site>/**` and `http://localhost:5173/**`.
+3. **Authentication → Sign In / Providers**: turn **off** email sign-up and every provider except Google.
+
+### B5. Push notifications: secrets
+
+1. Make a random push secret on your laptop. This prints a 64-character string:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+2. Supabase dashboard → **Edge Functions → Secrets** (or **Project Settings → Edge Functions**) → add:
+   - `PUSH_WEBHOOK_SECRET` = the 64-character string.
+   - `FIREBASE_SERVICE_ACCOUNT_KEY` = open the service-account `.json` from B2.5 in VS Code, select all and
+     copy, then paste the **whole** content as the value.
+   After saving, delete the `.json` file from Downloads (Firebase can make a new one any time).
+3. Supabase dashboard → **SQL Editor → New query**. Paste this, replacing `<ref>` and `PASTE-THE-SAME-64-CHARS`
+   with the same string from step 1, then **Run**:
+
+```sql
+select vault.create_secret('https://<ref>.supabase.co/functions/v1', 'gts_functions_url');
+select vault.create_secret('PASTE-THE-SAME-64-CHARS', 'gts_push_secret');
+```
+
+4. Deploy the two server functions:
+
+```bash
+npx supabase functions deploy push
+```
+
+```bash
+npx supabase functions deploy delete-account
+```
+
+### B6. Build and publish the admin console and public pages
+
+1. Create `admin-web/.env.local` (in VS Code: right-click `admin-web` → **New File**) with these two lines.
+   The values come from Supabase → **Project Settings → API Keys** (URL and **publishable** key only):
+
+```text
+VITE_SUPABASE_URL=https://<ref>.supabase.co
+VITE_SUPABASE_ANON_KEY=sb_publishable_...
+```
+
+2. Build it:
+
+```bash
+cd admin-web
+```
+
+```bash
+npm ci
+```
+
+```bash
+npm run build
+```
+
+3. Publish to Firebase Hosting (replace `<firebase-project-id>`):
+
+```bash
+npx firebase-tools login
+```
+
+```bash
+npx firebase-tools use --add <firebase-project-id>
+```
+
+   (When asked for an alias, type `default`.)
+
+```bash
+npx firebase-tools deploy --only hosting
+```
+
+   It prints **Hosting URL: https://<firebase-project-id>.web.app**. That is `<site>`. Then `cd ..`.
+4. Open `<site>/privacy-policy` and `<site>/delete-account` in a browser. Both must load. Play Console needs
+   both links.
+
+### B7. Make yourself the super admin
+
+1. Open `<site>` and click **Sign in with Google** with **mandankhan0098@gmail.com**. You'll see a
+   "not an administrator" message. That's expected: the account now exists.
+2. Supabase → **SQL Editor → New query** → paste and **Run**:
+
+```sql
+insert into public.admins (user_id, email)
+select id, email from auth.users where email = 'mandankhan0098@gmail.com'
+on conflict do nothing;
+```
+
+3. Reload `<site>`. You now see the admin console.
+4. In **Settings** fill in: **Plant name**, **Plant phone** (residents call and WhatsApp it), each phase with
+   its **full** and **half** tanker price, **Tankers per day**, **Tankers on the road**, **Minutes per
+   delivery** (pre-set to 45; change it to what you see on real days), **Deliveries start**, **Booking cutoff**, and **Max bookings per household
+   per day** (2). A different cutoff or price for one particular day is set in the **Day planner**.
+
+**REPORT BACK:** "admin console works" plus the `<site>` address. The address is public; sending it is safe.
+
+### B8. Run the app on your phone
+
+1. Copy `mobile/app_config.example.json` to `mobile/app_config.json` and fill in:
+   - `SUPABASE_URL` and `SUPABASE_ANON_KEY`: the same two values as in B6.1.
+   - `GOOGLE_WEB_CLIENT_ID`: the **Web** client ID from B3.3 (not the Android one).
+   - `WEB_BASE_URL`: `<site>` (no slash at the end).
+2. On your Android phone: **Settings → About phone →** tap **Build number** 7 times, then **Developer
+   options → USB debugging → on**. Connect it by USB and allow the prompt.
+3. Run:
+
+```bash
+cd mobile
+```
+
+```bash
+flutter run --dart-define-from-file=app_config.json
+```
+
+4. Test the full loop: sign in → register a household → approve it in the admin console → book a tanker →
+   confirm, dispatch and deliver it in **Dispatch** → check the khata → report a payment with a screenshot →
+   approve it in **Claims**. You should get a push notification at each step. If you don't, check
+   Supabase → **Edge Functions → push → Logs** and send me the error lines.
+
+---
+
+## Part C — Google Play
+
+### C1. Create your upload key (once; back it up)
+
+The upload key proves future updates come from you. **If you lose it you have to ask Google to reset it,
+which takes days.** Back up the `.jks` file and its password in two places (for example a password manager
+and a USB drive).
+
+1. In the terminal (one line). It asks for a password (choose a strong one and save it) and your name. Use the
+   same password when it asks for the key password.
+
+   Windows:
+
+```bash
+keytool -genkey -v -keystore %USERPROFILE%\gts-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+```
+
+   macOS / Linux:
+
+```bash
+keytool -genkey -v -keystore ~/gts-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+```
+
+   (If `keytool` isn't found, use Android Studio's copy: `"C:\Program Files\Android\Android Studio\jbr\bin\keytool"`.)
+
+2. Create `mobile/android/key.properties` (git ignores it) with four lines. Use your own password and path.
+   On Windows write the path with forward slashes, like `C:/Users/you/gts-upload.jks`.
+
+```text
+storePassword=YOUR_PASSWORD
+keyPassword=YOUR_PASSWORD
+keyAlias=upload
+storeFile=C:/Users/you/gts-upload.jks
+```
+
+3. Print the upload key's SHA-1 (copy the `SHA1:` line):
+
+```bash
+keytool -list -v -keystore %USERPROFILE%\gts-upload.jks -alias upload
+```
+
+4. Google Cloud → **Credentials → Create credentials → OAuth client ID → Android**: package
+   `com.ghauritown.services`, this SHA-1. Name it `Android upload`.
+5. Firebase → ⚙ Project settings → your Android app → **Add fingerprint** → paste the same SHA-1.
+
+### C2. Build the release bundle
+
+Before **every** upload, raise the number after `+` in `mobile/pubspec.yaml` (`version: 1.0.0+1` →
+`1.0.0+2` → …). Play rejects a number it has seen before.
+
+```bash
+cd mobile
+```
+
+```bash
+flutter build appbundle --release --dart-define-from-file=app_config.json
+```
+
+The file is `mobile/build/app/outputs/bundle/release/app-release.aab`. If the build log warns "signed with
+the DEBUG key", `key.properties` wasn't found: fix C1.2 first.
+
+### C3. Create the app in Play Console
+
+1. <https://play.google.com/console> → **Create app**: name `Ghauri Town Services`, language English,
+   **App**, **Free**. Tick the declarations → **Create app**.
+2. **Dashboard → Set up your app**. Complete every item:
+   - **Privacy policy**: `<site>/privacy-policy`
+   - **App access**: *All or some functionality is restricted*. Google reviewers need a way in, so create a
+     separate Gmail for them (for example `gts.playreview@gmail.com`), sign in with it in the app, register
+     a test household (Phase: any, Street `1`, House `1`, name `Play Review`), and **approve it** in the
+     admin console. In Play Console give the instructions: "Tap Sign in with Google and use the account below.
+     The account is already approved." Add that Gmail and its password there. (Play Console keeps these
+     private.)
+   - **Ads**: No ads.
+   - **Content rating**: questionnaire → category *Utility / Productivity*, answer **No** to everything.
+   - **Target audience**: **18 and over** only.
+   - **News app**: No. **Government app**: No. **Financial features**: *My app doesn't provide any financial
+     features* (it records khata balances, but payments happen outside the app).
+   - **Health**: none.
+   - **Data safety**, answer exactly:
+     - Collects data: **Yes**. Encrypted in transit: **Yes**. Users can request deletion: **Yes**.
+     - **Personal info**: *Name*, *Email address*, *Phone number*, *Address*: collected, not shared,
+       required. Purpose: **App functionality**, **Account management**.
+     - **Photos**: payment screenshots, collected, not shared, optional. Purpose: **App functionality**.
+     - **Financial info → Purchase history** (bookings and khata): collected, not shared, required. Purpose:
+       **App functionality**.
+     - **Device or other IDs** (push token): collected, not shared, required. Purpose: **App functionality**.
+     - Nothing else (no location, contacts, analytics or ads).
+   - **Account deletion**: deletion URL `<site>/delete-account`. Deletion is also possible in the app:
+     **More → Delete my account**.
+3. **Store listing** (Grow → Store presence → Main store listing):
+   - Short description: `Book water tankers in Ghauri Town and track your khata.`
+   - Full description: what the app does (booking, delivery times, khata, monthly invoices, payments with
+     screenshot), who it is for (Ghauri Town residents), and that the plant approves each household.
+   - App icon: `mobile/assets/branding/play_icon_512.png`.
+   - Feature graphic: `mobile/assets/branding/feature_graphic_1024x500.png`.
+   - Phone screenshots: 2–8 from your phone (Book, My bookings, Khata, invoice). Press **Power + Volume down**.
+   - Category **House & Home**. Contact email `mandankhan0098@gmail.com`.
+
+### C4. Closed test (12 testers × 14 days)
+
+1. **Test and release → Testing → Closed testing → Create track** (or use **Alpha**). **Testers → Create
+   email list** → paste your testers' Gmail addresses (the ones on their phones) → save and tick the list.
+2. **Create new release** → Play App Signing → **Continue** (Google keeps the app signing key; you keep the
+   upload key) → upload `app-release.aab` → release name `1.0.0 (1)` → notes "First test" → **Review** →
+   **Start rollout to Closed testing**.
+3. **Important for sign-in:** **Test and release → Setup → App signing** → copy the **App signing key
+   certificate SHA-1**. Add it as a third **Android** OAuth client in Google Cloud (name `Android Play
+   signing`), and as a fingerprint in Firebase. Without this, Google sign-in fails for everyone who installs
+   from Play, even though your USB build works.
+4. Copy the **opt-in link** from the Testers tab and send it to the testers. Each tester must: open the link
+   on their phone → **Become a tester** → install from Play → open the app at least once. They must stay
+   opted in for **14 days in a row**. Ask them to actually use it (book, check the khata), because Google
+   asks about it.
+5. Fix anything they report with a new build (raise the version number, C2) and upload it to the same track.
+
+### C5. Production
+
+1. After 14 days, the dashboard shows **Apply for production**. Answer the questions about the test: what
+   testers did, what you changed, why the app is ready.
+2. When approved (usually a few days): **Production → Create new release** → add the latest bundle (or
+   **promote** the closed-test release) → roll out at **100%**.
+3. Google's review usually takes 1–7 days. When it says **Published**, share the Play link with residents.
+
+### C6. Every update after that
+
+1. Raise `version:` in `mobile/pubspec.yaml` (for example `1.0.1+5`).
+2. `flutter build appbundle --release --dart-define-from-file=app_config.json`
+3. Play Console → **Production → Create new release** → upload → roll out.
+4. Database changes: `npx supabase db push`. Admin console changes: `npm run build` then
+   `npx firebase-tools deploy --only hosting` in `admin-web`.

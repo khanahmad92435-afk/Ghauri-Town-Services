@@ -84,6 +84,15 @@ grant execute on function public.service_delete_account(uuid), public.service_cl
 --   gts_functions_url   e.g. https://<project-ref>.supabase.co/functions/v1
 --   gts_push_secret     random string, same value as the push function's PUSH_WEBHOOK_SECRET
 -- Until they exist this does nothing and notifications simply wait in the outbox.
+-- pg_net (outgoing HTTP from the database) is available on Supabase but not enabled by default.
+do $outer$
+begin
+  if exists (select 1 from pg_available_extensions where name = 'pg_net') then
+    create extension if not exists pg_net;
+  end if;
+end
+$outer$;
+
 create or replace function private.kick_push() returns void
 language plpgsql security definer set search_path = '' as $$
 declare
