@@ -34,7 +34,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     supabase.auth.getSession().then(({ data }) => resolve(data.session));
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => resolve(s));
+    // Defer: supabase-js must not be called synchronously inside its own auth callback (it can deadlock).
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => { window.setTimeout(() => resolve(s), 0); });
     return () => {
       active = false;
       sub.subscription.unsubscribe();

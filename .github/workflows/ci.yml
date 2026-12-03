@@ -30,3 +30,19 @@ jobs:
       - run: npm test
         env:
           TEST_ADMIN_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+
+  admin-web:
+    name: Admin console build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: admin-web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: admin-web/package-lock.json
+      - run: npm ci
+      - run: npm run build
