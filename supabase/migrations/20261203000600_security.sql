@@ -24,10 +24,16 @@ alter default privileges in schema public revoke all on tables from anon, authen
 alter default privileges in schema public revoke all on sequences from anon, authenticated;
 alter default privileges in schema public revoke execute on functions from anon, authenticated, public;
 
-grant select on public.plant_config, public.admins, public.households, public.day_plans, public.bookings,
+grant select on public.plant_config, public.admins, public.day_plans, public.bookings,
                 public.payment_claims, public.ledger_entries, public.invoices, public.audit_log,
                 public.notifications, public.account_deletions
   to authenticated;
+-- Households: admin-only columns (admin_notes, link_candidate_id, approved_by) are never readable directly,
+-- not even by the household itself. Admin screens read households through admin_* functions.
+grant select (id, auth_user_id, name, phone, phase_id, street, house_number, portion, status, source,
+              submitted_at, approved_at, rejection_reason, suspended_at, suspension_reason,
+              app_account_deleted_at, created_at, updated_at)
+  on public.households to authenticated;
 -- Phase prices are not readable directly (residents see only their own phase's price via get_calendar).
 grant select (id, name, sort_order, active) on public.phases to authenticated;
 

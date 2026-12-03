@@ -22,12 +22,15 @@ describe('data isolation (RLS)', () => {
       p_booking_id: null, p_note: null, p_idempotency_key: uuid() });
     await book(a.uid);
     for (const t of ['households', 'bookings', 'payment_claims', 'ledger_entries', 'notifications']) {
-      const r = await sqlAs(a.uid, `select * from public.${t}`);
+      const cols = t === 'households' ? 'id, auth_user_id' : '*';
+      const r = await sqlAs(a.uid, `select ${cols} from public.${t}`);
       const foreign = r!.rows.filter((row: any) => (row.household_id ?? row.id) === b.householdId || row.user_id === b.uid);
       expect(foreign, t).toHaveLength(0);
     }
     expect((await sqlAs(a.uid, `select * from public.bookings`))!.rows).toHaveLength(1);
-    expect((await sqlAs(a.uid, `select * from public.households`))!.rows).toHaveLength(1);
+    expect((await sqlAs(a.uid, `select id, name, status from public.households`))!.rows).toHaveLength(1);
+    // admin-only columns are not readable, even on the resident's own row
+    await expect(sqlAs(a.uid, `select admin_notes from public.households`)).rejects.toThrow(/permission denied/);
   });
 
   it('residents cannot read audit log, admins, deletions, device tokens or day price overrides', async () => {

@@ -138,7 +138,7 @@ function ReviewModal({ row, onClose, onDone }: { row: ClaimRow | null; onClose: 
                   <Input type="number" min={1} max={c.amount} value={amount} onChange={(e) => setAmount(e.target.value)} />
                 </Field>
                 {!amountOk && <p className="text-xs text-red-600">Between Rs 1 and {money(c.amount)}.</p>}
-                <Field label="Note" hint="Optional, internal"><Textarea rows={2} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
+                <Field label="Note to resident" hint="Optional. The resident sees this, e.g. why a lower amount was approved."><Textarea rows={2} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
               </div>
             )}
           </div>
