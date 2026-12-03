@@ -111,6 +111,9 @@ export async function resetDb() {
     set session_replication_role = origin;
     delete from public.plant_config;
     insert into public.plant_config (id) values (1);
+    update public.plant_config set default_capacity = 100, default_start_time = '07:00',
+      default_minutes_per_delivery = 15, default_vehicles = 1, default_cutoff_time = '17:00',
+      max_bookings_per_household_per_day = 2, booking_horizon_days = 7 where id = 1;
     delete from public.phases where name not in ('Phase 1','Phase 2','Phase 3','Phase 4','Phase 4A','Phase 5','Phase 5A','Phase 6','Phase 7','Phase 8');
     update public.phases set full_price = null, half_price = null, active = true;
   `);

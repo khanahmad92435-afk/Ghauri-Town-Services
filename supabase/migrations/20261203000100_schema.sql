@@ -24,9 +24,9 @@ create table public.plant_config (
   plant_phone                         text check (plant_phone is null or plant_phone ~ '^\+92[0-9]{9,10}$'),
   default_capacity                    int  not null default 100 check (default_capacity between 0 and 1000),
   default_start_time                  time not null default '07:00',
-  default_minutes_per_delivery        int  not null default 15 check (default_minutes_per_delivery between 1 and 240),
-  default_vehicles                    int  not null default 1 check (default_vehicles between 1 and 50),
-  default_cutoff_time                 time not null default '17:00',
+  default_minutes_per_delivery        int  not null default 45 check (default_minutes_per_delivery between 1 and 240),
+  default_vehicles                    int  not null default 10 check (default_vehicles between 1 and 50),
+  default_cutoff_time                 time not null default '18:00',
   max_bookings_per_household_per_day  int  not null default 2 check (max_bookings_per_household_per_day between 0 and 50),
   booking_horizon_days                int  not null default 7 check (booking_horizon_days between 0 and 30),
   wa_template_confirm                 text not null default
