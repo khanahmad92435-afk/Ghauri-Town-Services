@@ -39,6 +39,7 @@ class PushService {
 
   static int tabForKind(String? kind) {
     if (kind == null) return tabMore;
+    if (kind == 'announcement') return tabBook; // shown at the top of the Book tab
     if (kind.startsWith('booking_')) return tabBookings;
     if (kind.startsWith('claim_') || khataKinds.contains(kind)) return tabKhata;
     return tabMore;

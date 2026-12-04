@@ -57,6 +57,10 @@ class Api {
         'p_portion': (portion == null || portion.trim().isEmpty) ? null : portion.trim(),
       }));
 
+  // ------------------------------------------------------------ announcements
+  Future<List<Announcement>> getAnnouncements() async =>
+      ((await _rpc<List<dynamic>>('get_announcements')).map((e) => Announcement(e as Json))).toList();
+
   // ------------------------------------------------------------ booking
   Future<List<CalendarDay>> getCalendar() async =>
       (await _rpc<List<dynamic>>('get_calendar')).map((e) => CalendarDay(e as Json)).toList();

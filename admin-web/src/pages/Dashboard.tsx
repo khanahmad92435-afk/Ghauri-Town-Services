@@ -3,6 +3,7 @@ import { api } from '../lib/api';
 import { useAsync } from '../lib/useAsync';
 import { AsyncView } from '../components/Layout';
 import { AvailabilityPill, Card } from '../components/ui';
+import { MoneyOverview } from '../components/MoneyOverview';
 import { clockFromTime, dateLong, money, time } from '../lib/format';
 
 function Stat({ label, value, to, tone }: { label: string; value: string | number; to?: string; tone?: 'amber' | 'red' }) {
@@ -65,6 +66,8 @@ export function Dashboard() {
             <Stat label="Active households" value={d.active_households} to="/residents?status=approved" />
             <Stat label="Booked for tomorrow" value={d.tomorrow_booked ?? 0} to="/planner" />
           </div>
+
+          <MoneyOverview />
         </div>
       )}
     </AsyncView>

@@ -14,6 +14,7 @@ import { Invoices } from './pages/Invoices';
 import { Reports } from './pages/Reports';
 import { Settings } from './pages/Settings';
 import { AuditLog } from './pages/AuditLog';
+import { Announcements } from './pages/Announcements';
 import { PrivacyPolicy } from './pages/public/PrivacyPolicy';
 import { DeleteAccount } from './pages/public/DeleteAccount';
 
@@ -43,6 +44,7 @@ function Protected() {
         <Route path="/claims" element={<Claims />} />
         <Route path="/invoices" element={<Invoices />} />
         <Route path="/reports" element={<Reports />} />
+        <Route path="/announcements" element={<Announcements />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/audit" element={<AuditLog />} />
         <Route path="*" element={<Navigate to="/" replace />} />

@@ -4,6 +4,7 @@ import '../core/api.dart';
 import '../core/errors.dart';
 import '../core/format.dart';
 import '../core/models.dart';
+import '../core/session.dart';
 import '../ui/common.dart';
 
 /// Upcoming days with availability and this household's prices. Tap a day to book.
@@ -16,12 +17,31 @@ class BookScreen extends StatefulWidget {
 
 class _BookScreenState extends State<BookScreen> {
   late Future<List<CalendarDay>> _future;
+  late Future<List<Announcement>> _news;
+  AppSession? _session; // kept for dispose(), where context lookups are not allowed
 
   @override
   void initState() {
     super.initState();
     _future = _load();
+    _news = _loadNews();
+    _session = SessionScope.read(context)..dataChanged.addListener(_onDataChanged);
   }
+
+  @override
+  void dispose() {
+    _session?.dataChanged.removeListener(_onDataChanged);
+    super.dispose();
+  }
+
+  // A push or coming back to the app: refresh the notices only, so a booking in progress is not disturbed.
+  void _onDataChanged() {
+    if (mounted) setState(() => _news = _loadNews());
+  }
+
+  // Notices are extra: if they fail to load, the calendar still works.
+  Future<List<Announcement>> _loadNews() =>
+      SessionScope.read(context).api.getAnnouncements().catchError((_) => <Announcement>[]);
 
   Future<List<CalendarDay>> _load() {
     final s = SessionScope.read(context);
@@ -33,8 +53,12 @@ class _BookScreenState extends State<BookScreen> {
 
   Future<void> _refresh() async {
     final f = _load();
-    setState(() => _future = f);
-    await f.catchError((_) => <CalendarDay>[]);
+    final n = _loadNews();
+    setState(() {
+      _future = f;
+      _news = n;
+    });
+    await Future.wait([f.catchError((_) => <CalendarDay>[]), n]);
   }
 
   Future<void> _open(CalendarDay day) async {
@@ -76,8 +100,10 @@ class _BookScreenState extends State<BookScreen> {
         child: FutureBuilder<List<CalendarDay>>(
           future: _future,
           builder: (context, snap) {
+            final news = _NewsList(future: _news);
             if (h.status == 'suspended') {
               return ListView(padding: const EdgeInsets.all(16), children: [
+                news,
                 Banner2(
                   color: Colors.red,
                   icon: Icons.block,
@@ -88,15 +114,77 @@ class _BookScreenState extends State<BookScreen> {
             if (snap.connectionState != ConnectionState.done) return const LoadingView();
             if (snap.hasError) return ListView(children: [ErrorView(error: snap.error!, onRetry: _refresh)]);
             final days = snap.data!;
-            if (days.isEmpty) return ListView(children: const [EmptyView(icon: Icons.event_busy, title: 'No days open for booking right now')]);
-            return ListView.separated(
+            if (days.isEmpty) {
+              return ListView(padding: const EdgeInsets.all(16), children: [
+                news,
+                const EmptyView(icon: Icons.event_busy, title: 'No days open for booking right now'),
+              ]);
+            }
+            return ListView(
               padding: const EdgeInsets.all(16),
-              itemCount: days.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 10),
-              itemBuilder: (_, i) => _DayCard(day: days[i], maxPerDay: max, onTap: () => _open(days[i])),
+              children: [
+                news,
+                for (var i = 0; i < days.length; i++) ...[
+                  if (i > 0) const SizedBox(height: 10),
+                  _DayCard(day: days[i], maxPerDay: max, onTap: () => _open(days[i])),
+                ],
+              ],
             );
           },
         ),
+      ),
+    );
+  }
+}
+
+/// Notices from the plant (closures, delays). Shows nothing while loading or when there are none.
+class _NewsList extends StatelessWidget {
+  const _NewsList({required this.future});
+  final Future<List<Announcement>> future;
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<List<Announcement>>(
+      future: future,
+      builder: (context, snap) {
+        final items = snap.data ?? const <Announcement>[];
+        if (items.isEmpty) return const SizedBox.shrink();
+        return Column(children: [for (final a in items) _AnnouncementCard(a)]);
+      },
+    );
+  }
+}
+
+class _AnnouncementCard extends StatelessWidget {
+  const _AnnouncementCard(this.a);
+  final Announcement a;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = a.important ? Colors.orange.shade800 : brand;
+    return Semantics(
+      container: true,
+      label: '${a.important ? 'Important notice' : 'Notice'} from the plant',
+      child: Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: color.withValues(alpha: 0.35)),
+        ),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Icon(a.important ? Icons.warning_amber_rounded : Icons.campaign_outlined, color: color),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(a.title, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15, color: color)),
+              const SizedBox(height: 4),
+              Text(a.body, style: TextStyle(color: Colors.grey.shade800)),
+            ]),
+          ),
+        ]),
       ),
     );
   }

@@ -86,6 +86,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   IconData _icon(String kind) {
     if (kind.startsWith('booking_')) return Icons.local_shipping_outlined;
+    if (kind == 'announcement') return Icons.campaign_outlined;
     if (kind == 'invoice_ready') return Icons.receipt_long_outlined;
     if (kind.startsWith('claim_') || PushService.khataKinds.contains(kind)) return Icons.payments_outlined;
     if (kind.startsWith('household_')) return Icons.person_outline;

@@ -106,7 +106,7 @@ export async function resetDb() {
     set session_replication_role = replica;
     truncate public.audit_log, public.notifications, public.account_deletions, public.invoices,
              public.ledger_entries, public.payment_claims, public.bookings, public.day_phase_prices,
-             public.day_plans, public.device_tokens, public.households, public.admins, storage.objects cascade;
+             public.day_plans, public.device_tokens, public.announcements, public.households, public.admins, storage.objects cascade;
     delete from auth.users;
     set session_replication_role = origin;
     delete from public.plant_config;

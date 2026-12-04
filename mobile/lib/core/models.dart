@@ -156,6 +156,16 @@ class Invoice {
   Json get plant => (j['plant_snapshot'] as Json?) ?? const {};
 }
 
+class Announcement {
+  Announcement(this.j);
+  final Json j;
+  String get id => j['id'] as String;
+  String get title => j['title'] as String;
+  String get body => j['body'] as String;
+  bool get important => j['tone'] == 'warning';
+  String get showUntil => j['show_until'] as String;
+}
+
 class AppNotification {
   AppNotification(this.j);
   final Json j;

@@ -11,6 +11,7 @@ const NAV = [
   { to: '/claims', label: 'Payments', icon: '💵' },
   { to: '/invoices', label: 'Invoices', icon: '🧾' },
   { to: '/reports', label: 'Reports', icon: '📊' },
+  { to: '/announcements', label: 'Announcements', icon: '📢' },
   { to: '/settings', label: 'Settings', icon: '⚙️' },
   { to: '/audit', label: 'Audit log', icon: '🛡' },
 ];

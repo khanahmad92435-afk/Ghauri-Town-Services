@@ -29,6 +29,7 @@ void main() {
     expect(PushService.tabForKind('adjustment_added'), PushService.tabKhata);
     expect(PushService.tabForKind('opening_balance_set'), PushService.tabKhata);
     expect(PushService.tabForKind('household_approved'), PushService.tabMore);
+    expect(PushService.tabForKind('announcement'), PushService.tabBook);
     expect(PushService.tabForKind(null), PushService.tabMore);
   });
 }

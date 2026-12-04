@@ -171,6 +171,38 @@ export interface Dashboard {
   prices_missing: number;
 }
 
+export interface Announcement {
+  id: string;
+  title: string;
+  body: string;
+  tone: 'info' | 'warning';
+  show_until: string;
+  notified: number;
+  created_at: string;
+  ended_at: string | null;
+  /** Shown in the app right now (not ended, last day not passed). */
+  live?: boolean;
+}
+
+export interface DueRow {
+  id: string; name: string; phone: string | null; street: string; house_number: string; portion: string | null;
+  phase_name: string; status: HouseholdStatus; has_app: boolean; balance: number;
+  oldest_unpaid: string; days: number; last_payment_date: string | null;
+}
+
+export interface FinanceOverview {
+  today: string;
+  month: { from: string; billed: number; collected: number; collected_cash: number; collected_online: number };
+  last_month: { from: string; billed: number; collected: number };
+  deliveries: { delivered: number; full: number; half: number; cancelled: number };
+  trend: { month: string; billed: number; collected: number }[];
+  outstanding: { owed_total: number; owed_households: number; advance_total: number; advance_households: number };
+  aging: { d0_30: number; d31_60: number; d61_90: number; d90_plus: number };
+  oldest_dues: DueRow[];
+  by_phase: { phase_name: string; households: number; owed: number }[];
+  households: { approved: number; suspended: number; pending: number; without_app: number; new_this_month: number };
+}
+
 export interface DispatchItem {
   booking: Booking;
   household: {
@@ -184,6 +216,13 @@ export interface DispatchItem {
 export const api = {
   // identity / dashboard
   dashboard: () => rpc<Dashboard>('admin_dashboard'),
+  financeOverview: () => rpc<FinanceOverview>('admin_finance_overview'),
+
+  // announcements
+  listAnnouncements: () => rpc<Announcement[]>('admin_list_announcements', { p_limit: 30 }),
+  createAnnouncement: (p: { p_title: string; p_body: string; p_tone: 'info' | 'warning'; p_show_until: string; p_notify: boolean }) =>
+    rpc<Announcement>('admin_create_announcement', p),
+  endAnnouncement: (p_id: string) => rpc<Announcement>('admin_end_announcement', { p_id }),
 
   // households
   listHouseholds: (p_status: HouseholdStatus | null, p_search: string | null, p_limit = 100, p_offset = 0) =>
