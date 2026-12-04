@@ -135,7 +135,8 @@ export function Dispatch() {
       <Modal open={undo !== null} onClose={() => setUndo(null)} title="Undo delivery?">
         <p className="text-sm text-slate-600">
           Booking #{undo?.booking.queue_number} goes back to “on the way” and its delivery charge of {money(undo?.booking.price)} is reversed in the khata.
-          Cash recorded at delivery is <b>not</b> removed — void that payment separately in the resident's khata if it was wrong.
+          Cash you recorded when marking it delivered is reversed too. Payments the resident reported from the app (and you approved) stay.
+          The resident gets a “Delivery corrected” notification.
         </p>
         <ConfirmButtons onCancel={() => setUndo(null)} danger confirmLabel="Undo delivery" loading={busyId !== null}
           onConfirm={async () => { if (undo && (await setStatus(undo, 'dispatched'))) setUndo(null); }} />

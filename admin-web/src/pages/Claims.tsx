@@ -80,7 +80,7 @@ function ReviewModal({ row, onClose, onDone }: { row: ClaimRow | null; onClose: 
     setUrl(null); setImgErr(null); setNote('');
     if (!row) return;
     setAmount(String(row.claim.amount));
-    if (row.claim.screenshot_path) {
+    if (row.claim.screenshot_path && !row.claim.screenshot_deleted_at) {
       // Signed URL valid for 2 minutes; the bucket itself is private.
       api.signedProofUrl(row.claim.screenshot_path).then(setUrl).catch((e) => setImgErr(errText(e)));
     }
@@ -111,6 +111,7 @@ function ReviewModal({ row, onClose, onDone }: { row: ClaimRow | null; onClose: 
         <div className="grid gap-5 md:grid-cols-2">
           <div className="flex min-h-64 items-center justify-center rounded-lg bg-slate-100">
             {!c.screenshot_path ? <p className="text-sm text-slate-500">No screenshot (cash claim)</p>
+              : c.screenshot_deleted_at ? <p className="p-4 text-center text-sm text-slate-500">Screenshot deleted on {dateLong(c.screenshot_deleted_at)} (kept 90 days after review, as the privacy policy says).</p>
               : imgErr ? <p className="p-4 text-sm text-red-600">{imgErr}</p>
               : !url ? <Spinner />
               : <a href={url} target="_blank" rel="noreferrer"><img src={url} alt="Payment screenshot" className="max-h-[60vh] rounded-lg object-contain" /></a>}

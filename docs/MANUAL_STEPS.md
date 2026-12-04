@@ -189,7 +189,7 @@ select vault.create_secret('https://<ref>.supabase.co/functions/v1', 'gts_functi
 select vault.create_secret('PASTE-THE-SAME-64-CHARS', 'gts_push_secret');
 ```
 
-4. Deploy the two server functions:
+4. Deploy the three server functions:
 
 ```bash
 npx supabase functions deploy push
@@ -198,6 +198,14 @@ npx supabase functions deploy push
 ```bash
 npx supabase functions deploy delete-account
 ```
+
+```bash
+npx supabase functions deploy maintenance
+```
+
+   `maintenance` runs by itself every night (about 3:15 AM Pakistan time). It deletes payment screenshots 90
+   days after you have reviewed them, and uploads that were never sent, so the free 1 GB storage does not fill
+   up. This matches what the privacy policy promises, so do not skip it.
 
 ### B6. Build and publish the admin console and public pages
 
@@ -361,6 +369,12 @@ the DEBUG key", `key.properties` wasn't found: fix C1.2 first.
      admin console. In Play Console give the instructions: "Tap Sign in with Google and use the account below.
      The account is already approved." Add that Gmail and its password there. (Play Console keeps these
      private.)
+     - Turn **off 2-Step Verification** on that Gmail and sign in with it once on your own phone, so Google
+       does not ask the reviewer for a code they cannot get. A reviewer who cannot sign in rejects the app.
+     - Give the reviewer something to see: book one tanker for it and record a small payment in its khata.
+     - Never suspend or delete this household, and keep a price set for its phase.
+     - Mention in the instructions that bookings are real orders for a local water plant, so reviewers know
+       not to expect a delivery.
    - **Ads**: No ads.
    - **Content rating**: questionnaire → category *Utility / Productivity*, answer **No** to everything.
    - **Target audience**: **18 and over** only.
@@ -372,8 +386,13 @@ the DEBUG key", `key.properties` wasn't found: fix C1.2 first.
      - **Personal info**: *Name*, *Email address*, *Phone number*, *Address*: collected, not shared,
        required. Purpose: **App functionality**, **Account management**.
      - **Photos**: payment screenshots, collected, not shared, optional. Purpose: **App functionality**.
+       (The app uses Android's photo picker, so it never asks for permission to read your photos.)
      - **Financial info → Purchase history** (bookings and khata): collected, not shared, required. Purpose:
        **App functionality**.
+     - **Financial info → Other financial info** (transaction IDs typed with a payment): collected, not
+       shared, optional. Purpose: **App functionality**.
+     - Collection is **not** processed ephemerally. Data is not used for advertising.
+     - **Advertising ID** question (App content → Advertising ID): **No**. The app removes that permission.
      - **Device or other IDs** (push token): collected, not shared, required. Purpose: **App functionality**.
      - Nothing else (no location, contacts, analytics or ads).
    - **Account deletion**: deletion URL `<site>/delete-account`. Deletion is also possible in the app:
@@ -394,7 +413,8 @@ the DEBUG key", `key.properties` wasn't found: fix C1.2 first.
 2. **Create new release** → Play App Signing → **Continue** (Google keeps the app signing key; you keep the
    upload key) → upload `app-release.aab` → release name `1.0.0 (1)` → notes "First test" → **Review** →
    **Start rollout to Closed testing**.
-3. **Important for sign-in:** **Test and release → Setup → App signing** → copy the **App signing key
+3. **Important for sign-in (do it the same day, before Google's review finishes):** **Test and release →
+   Setup → App signing** → copy the **App signing key
    certificate SHA-1**. Add it as a third **Android** OAuth client in Google Cloud (name `Android Play
    signing`), and as a fingerprint in Firebase. Without this, Google sign-in fails for everyone who installs
    from Play, even though your USB build works.

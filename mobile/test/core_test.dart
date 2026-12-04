@@ -24,6 +24,10 @@ void main() {
     expect(PushService.tabForKind('booking_dispatched'), PushService.tabBookings);
     expect(PushService.tabForKind('claim_approved'), PushService.tabKhata);
     expect(PushService.tabForKind('payment_recorded'), PushService.tabKhata);
+    expect(PushService.tabForKind('booking_undelivered'), PushService.tabBookings);
+    expect(PushService.tabForKind('ledger_corrected'), PushService.tabKhata);
+    expect(PushService.tabForKind('adjustment_added'), PushService.tabKhata);
+    expect(PushService.tabForKind('opening_balance_set'), PushService.tabKhata);
     expect(PushService.tabForKind('household_approved'), PushService.tabMore);
     expect(PushService.tabForKind(null), PushService.tabMore);
   });

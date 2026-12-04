@@ -41,7 +41,7 @@ class _ClaimFormScreenState extends State<ClaimFormScreen> {
   Future<void> _pick() async {
     try {
       // Re-encoded and downscaled by the picker: screenshots end up well under the 2 MB limit.
-      final file = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 1600, maxHeight: 2400, imageQuality: 75);
+      final file = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 1280, maxHeight: 2400, imageQuality: 70);
       if (file == null) return;
       final bytes = await file.readAsBytes();
       if (bytes.length > _maxBytes) {

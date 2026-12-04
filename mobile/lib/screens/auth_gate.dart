@@ -31,7 +31,10 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
     // Coming back to the app: pick up approval / suspension / new notifications.
     if (state == AppLifecycleState.resumed) {
       final s = SessionScope.read(context);
-      if (s.status == SessionStatus.ready) s.refresh(silent: true);
+      if (s.status == SessionStatus.ready) {
+        s.dataChanged.value++;
+        s.refresh(silent: true);
+      }
     }
   }
 

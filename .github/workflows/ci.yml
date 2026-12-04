@@ -58,7 +58,7 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.1.4
-      - run: deno check push/index.ts delete-account/index.ts
+      - run: deno check push/index.ts delete-account/index.ts maintenance/index.ts
       - run: deno test push/
 
   mobile:

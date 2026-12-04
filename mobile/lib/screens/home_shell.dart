@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/session.dart';
 import '../ui/common.dart';
 import 'book.dart';
 import 'bookings.dart';
@@ -16,13 +17,17 @@ class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
   // Bumped to make a tab reload (e.g. after booking, Bookings should show the new one).
   final _reload = List<int>.filled(4, 0);
+  AppSession? _session; // kept for dispose(), where context lookups are not allowed
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final s = SessionScope.read(context);
+    _session = s;
     s.requestedTab.removeListener(_onRequestedTab);
     s.requestedTab.addListener(_onRequestedTab);
+    s.dataChanged.removeListener(_onDataChanged);
+    s.dataChanged.addListener(_onDataChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) => _onRequestedTab());
   }
 
@@ -35,6 +40,25 @@ class _HomeShellState extends State<HomeShell> {
       goTo(t);
     }
   }
+
+  @override
+  void dispose() {
+    _session?.requestedTab.removeListener(_onRequestedTab);
+    _session?.dataChanged.removeListener(_onDataChanged);
+    super.dispose();
+  }
+
+  // Lists reload; the Book tab is left alone so a half-filled booking is not wiped.
+  void _onDataChanged() {
+    if (!mounted) return;
+    setState(() {
+      for (final t in _listTabs) {
+        _reload[t]++;
+      }
+    });
+  }
+
+  static const _listTabs = [1, 2, 3];
 
   void goTo(int tab) => setState(() {
         _tab = tab;
@@ -55,7 +79,9 @@ class _HomeShellState extends State<HomeShell> {
       body: IndexedStack(index: _tab, children: pages),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
-        onDestinationSelected: (i) => i == _tab ? goTo(i) : setState(() => _tab = i),
+        // Lists always reload when opened, so balances and statuses are never stale; Book keeps its state
+        // unless its tab is tapped again.
+        onDestinationSelected: (i) => i == _tab || _listTabs.contains(i) ? goTo(i) : setState(() => _tab = i),
         destinations: [
           const NavigationDestination(icon: Icon(Icons.calendar_month_outlined), selectedIcon: Icon(Icons.calendar_month), label: 'Book'),
           const NavigationDestination(icon: Icon(Icons.local_shipping_outlined), selectedIcon: Icon(Icons.local_shipping), label: 'My bookings'),

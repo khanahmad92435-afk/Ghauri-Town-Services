@@ -27,6 +27,10 @@ class AppSession extends ChangeNotifier {
   /// Tab the home screen should switch to (set when a notification is tapped). Cleared after use.
   final ValueNotifier<int?> requestedTab = ValueNotifier<int?>(null);
 
+  /// Bumped when the server data probably changed (a push arrived, or the app came back to the foreground),
+  /// so open lists reload instead of showing stale bookings or balances.
+  final ValueNotifier<int> dataChanged = ValueNotifier<int>(0);
+
   StreamSubscription<AuthState>? _authSub;
   bool _googleReady = false;
   int _loadSeq = 0;
@@ -34,6 +38,11 @@ class AppSession extends ChangeNotifier {
   String? get email => _db.auth.currentUser?.email;
 
   Future<void> start() async {
+    push.onTapTab = (tab) => requestedTab.value = tab;
+    push.onForegroundMessage = () {
+      dataChanged.value++;
+      unawaited(refresh(silent: true));
+    };
     _authSub = _db.auth.onAuthStateChange.listen((s) {
       if (s.event == AuthChangeEvent.signedOut) {
         _setSignedOut();
@@ -46,8 +55,6 @@ class AppSession extends ChangeNotifier {
     } else {
       await refresh();
     }
-    push.onTapTab = (tab) => requestedTab.value = tab;
-    push.onForegroundMessage = () => unawaited(refresh(silent: true));
   }
 
   void _setSignedOut() {
@@ -148,6 +155,7 @@ class AppSession extends ChangeNotifier {
   void dispose() {
     _authSub?.cancel();
     requestedTab.dispose();
+    dataChanged.dispose();
     super.dispose();
   }
 }

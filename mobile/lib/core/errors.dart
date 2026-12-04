@@ -69,7 +69,15 @@ class AppError implements Exception {
       return AppError('AUTH', 'Sign-in problem: ${e.message}');
     }
     if (e is StorageException) {
-      return AppError('STORAGE', 'Upload failed: ${e.message}');
+      final status = e.statusCode ?? '';
+      // The bucket allows a limited number of uploads per day (row-level security refuses the rest).
+      if (status == '403' || e.message.contains('row-level security')) {
+        return AppError('UPLOAD_LIMIT', 'You have sent too many screenshots today. Please try again tomorrow or contact the plant.');
+      }
+      if (status == '413' || e.message.toLowerCase().contains('size')) {
+        return AppError('UPLOAD_TOO_LARGE', 'That image is too large. Please choose a screenshot.');
+      }
+      return AppError('STORAGE', 'The screenshot did not upload. Check your internet connection and try again.');
     }
     if (e is SocketException || e is TimeoutException || e is HttpException) {
       return AppError('NETWORK', _messages['NETWORK']!);

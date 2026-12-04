@@ -79,7 +79,7 @@ export function DeleteAccount() {
         </p>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-sm">
           <li>Your sign-in is removed and upcoming bookings are cancelled.</li>
-          <li>If you owe nothing, your name, phone and address are erased.</li>
+          <li>If you owe nothing, your name, phone, address and payment screenshots are erased. Notifications are deleted.</li>
           <li>If money is still owed, the plant keeps your household record and balance until it is settled.</li>
           <li>This cannot be undone. To use the app again you would register again.</li>
         </ul>

@@ -32,10 +32,15 @@ class PushService {
 
   static const tabBook = 0, tabBookings = 1, tabKhata = 2, tabMore = 3;
 
+  /// Notifications about money that are not claims: they open the Khata tab.
+  static const khataKinds = {
+    'invoice_ready', 'manual_charge', 'payment_recorded', 'ledger_corrected', 'adjustment_added', 'opening_balance_set',
+  };
+
   static int tabForKind(String? kind) {
     if (kind == null) return tabMore;
     if (kind.startsWith('booking_')) return tabBookings;
-    if (kind.startsWith('claim_') || const {'invoice_ready', 'manual_charge', 'payment_recorded'}.contains(kind)) return tabKhata;
+    if (kind.startsWith('claim_') || khataKinds.contains(kind)) return tabKhata;
     return tabMore;
   }
 

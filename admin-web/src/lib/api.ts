@@ -101,6 +101,8 @@ export interface PaymentClaim {
   approved_amount: number | null;
   transaction_ref: string | null;
   screenshot_path: string | null;
+  /** Set when the screenshot file was removed (90 days after review, or on account deletion). */
+  screenshot_deleted_at: string | null;
   note: string | null;
   status: ClaimStatus;
   submitted_at: string;

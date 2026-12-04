@@ -201,6 +201,10 @@ class _BookSheetState extends State<_BookSheet> {
             await _book(); // same idempotency key: still at most one booking
             return;
           }
+        } else {
+          toast('The price has changed. Please check the new price and try again.', error: true);
+          Navigator.pop(context); // the calendar refreshes with the new price
+          return;
         }
       } else {
         toast(e.message, error: true);

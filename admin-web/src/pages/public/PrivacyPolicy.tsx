@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 
-const UPDATED = '3 December 2026';
+const UPDATED = '4 December 2026';
 const CONTACT_EMAIL = 'mandankhan0098@gmail.com';
 
 /** Public privacy policy (required by Google Play). Keep in sync with the Play Console Data safety form. */
@@ -22,7 +22,7 @@ export function PrivacyPolicy() {
           <li><b>Household details you enter</b> — name, mobile number, phase, street, house number and portion (if any).</li>
           <li><b>Bookings and account history</b> — tanker bookings, delivery status, charges, payments and monthly invoices.</li>
           <li><b>Payment proofs</b> — screenshots and transaction reference numbers you upload when you report an online payment.</li>
-          <li><b>Device notification token</b> — so we can send booking and payment notifications to your phone.</li>
+          <li><b>Device notification token</b> — so we can send booking and payment notifications to your phone. It is removed when you sign out or delete your account.</li>
           <li><b>Basic technical logs</b> — kept by our hosting providers for security and troubleshooting.</li>
         </ul>
         <p>We do not collect your location, contacts, photos other than the screenshots you choose, or any advertising identifiers. The app has no ads and no third-party analytics.</p>
@@ -39,19 +39,21 @@ export function PrivacyPolicy() {
         <p>
           Only you and the plant's authorised administrators. We do not sell or share your data with anyone for marketing.
           Data is stored with our service providers, who process it on our behalf: <b>Supabase</b> (database, sign-in and file storage)
-          and <b>Google Firebase</b> (push notifications and website hosting). Data is encrypted in transit (HTTPS).
+          and <b>Google Firebase</b> (push notifications and website hosting). Data is encrypted in transit (HTTPS) and payment screenshots are kept in private storage that only you (when uploading) and the plant's administrators can reach.
         </p>
 
         <h2>How long we keep it</h2>
         <ul>
           <li>Account and booking records are kept while your account is active.</li>
           <li>Financial records (charges, payments, invoices) are kept as long as needed for the plant's accounts, including after account deletion if money is still owed.</li>
-          <li>Payment screenshots are deleted when you delete your account, unless they relate to an unpaid balance.</li>
+          <li>Payment screenshots are deleted automatically 90 days after the plant has checked them (the payment itself stays in your khata). Screenshots you upload but never send are deleted within a day.</li>
+          <li>In-app notifications are deleted after 180 days.</li>
+          <li>When you delete your account, your screenshots are deleted straight away unless they relate to an unpaid balance.</li>
         </ul>
 
         <h2>Deleting your account</h2>
         <p>
-          You can delete your account at any time from the app (Profile → Delete account) or on the web at{' '}
+          You can delete your account at any time from the app (More → Delete my account) or on the web at{' '}
           <Link to="/delete-account" className="text-brand-600 underline">this page</Link>. When you delete your account:
         </p>
         <ul>

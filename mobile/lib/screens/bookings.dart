@@ -144,6 +144,8 @@ class _BookingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final b = booking;
     final isToday = b.date == todayYmd();
+    // The day has passed but the plant has not marked it delivered or cancelled yet.
+    final awaitingUpdate = b.isActive && b.date.compareTo(todayYmd()) < 0;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -168,9 +170,16 @@ class _BookingCard extends StatelessWidget {
                     style: TextStyle(color: Colors.grey.shade700)),
               ]),
             ),
-            bookingStatusPill(b.status),
+            awaitingUpdate ? const Pill('Awaiting update', color: Colors.blueGrey) : bookingStatusPill(b.status),
           ]),
-          if (b.isActive && b.windowStart != null) ...[
+          if (awaitingUpdate) ...[
+            const SizedBox(height: 12),
+            const Banner2(
+              color: Colors.blueGrey,
+              icon: Icons.hourglass_bottom,
+              text: 'The plant has not updated this booking yet. If the tanker did not come, please call the plant.',
+            ),
+          ] else if (b.isActive && b.windowStart != null) ...[
             const SizedBox(height: 12),
             Banner2(
               color: b.status == 'dispatched' ? Colors.orange : brand,
