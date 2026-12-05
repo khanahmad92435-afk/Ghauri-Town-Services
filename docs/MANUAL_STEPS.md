@@ -160,18 +160,29 @@ https://<ref>.supabase.co/auth/v1/callback
      The client secret goes only into Supabase in B4.
 4. **Create credentials → OAuth client ID → Android**, for your laptop's debug build:
    - Package name `com.ghauritown.services`.
-   - SHA-1: print your debug SHA-1 with the command below and copy the `SHA1:` line.
+   - SHA-1: the fingerprint of your laptop's **debug key** (the key every development build is signed
+     with). Print it with Java's `keytool`, which comes with Android Studio. In the VS Code terminal
+     (PowerShell), run:
 
-```bash
-cd mobile/android
+```powershell
+& "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -list -v -alias androiddebugkey -keystore "$env:USERPROFILE\.android\debug.keystore" -storepass android
 ```
 
-```bash
-./gradlew signingReport
+   Copy the value after **SHA1:** (20 pairs like `AB:CD:...`). The password `android` is the standard,
+   public debug password, not a secret. The SHA-1 is not secret either.
+
+   If it says the keystore file **does not exist** (you have never built an Android app on this laptop),
+   create the standard debug key once, then run the command above again:
+
+```powershell
+mkdir "$env:USERPROFILE\.android" -Force
 ```
 
-   (On Windows use `gradlew signingReport`. The first run downloads Gradle and takes a few minutes. Look for
-   `Variant: debug` → `SHA1:`. Then `cd ../..` to go back.)
+```powershell
+& "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -genkeypair -v -keystore "$env:USERPROFILE\.android\debug.keystore" -alias androiddebugkey -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+```
+
+   On a Mac, use `keytool` and `~/.android/debug.keystore` instead of the Windows paths.
 
    You'll add **two more** Android clients in Part C (upload key and Play signing key). Without them,
    sign-in fails on builds installed from the Play Store.
