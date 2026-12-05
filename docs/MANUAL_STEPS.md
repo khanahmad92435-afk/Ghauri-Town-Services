@@ -133,8 +133,16 @@ Firebase created a Google Cloud project with the same name. Use it.
    - **Audience / Publishing status → Publish app** (to **In production**). While it is in "Testing", only
      listed test users can sign in.
 3. **Credentials → Create credentials → OAuth client ID → Web application**:
-   - Name `Supabase (web)`.
-   - **Authorised redirect URIs**: `https://<ref>.supabase.co/auth/v1/callback`
+   - First check the project name at the top left is your Firebase project (**Ghauri Town Services**), not
+     another project. Clients made in a different project make Google sign-in fail later.
+   - Name `Supabase (web)`. Leave **Authorised JavaScript origins** empty.
+   - **Authorised redirect URIs** → **Add URI** → type this, with your project ref, and nothing before
+     `https` (no bullet, no space):
+
+```
+https://<ref>.supabase.co/auth/v1/callback
+```
+
    - **Create**. Copy the **Client ID** (ends with `.apps.googleusercontent.com`) and the **Client secret**.
      The client secret goes only into Supabase in B4.
 4. **Create credentials → OAuth client ID → Android**, for your laptop's debug build:
