@@ -128,7 +128,13 @@ Firebase created a Google Cloud project with the same name. Use it.
 2. **APIs & Services → OAuth consent screen** (may be called **Google Auth Platform → Branding**):
    - User type **External**. App name `Ghauri Town Services`. Support email and developer email:
      `mandankhan0098@gmail.com`.
-   - Authorised domains: `supabase.co` and `web.app`.
+   - Authorised domains: `<ref>.supabase.co` and `<firebase-project-id>.web.app` (Google does not accept
+     the bare `supabase.co` / `web.app`).
+   - **Do not upload a logo.** A logo makes Google require brand verification (days, and a domain you own).
+     The sign-in screen works without one.
+   - App home page / privacy policy links: fill them in after B6, when the site is live:
+     `<site>` and `<site>/privacy-policy`. Leave Terms of Service empty.
+   - Click **Save**, then publish.
    - Scopes: only the default `openid`, `email` and `profile`. Add no others; then Google needs no review.
    - **Audience / Publishing status → Publish app** (to **In production**). While it is in "Testing", only
      listed test users can sign in.
