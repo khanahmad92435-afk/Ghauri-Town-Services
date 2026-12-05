@@ -134,7 +134,11 @@ Firebase created a Google Cloud project with the same name. Use it.
      The sign-in screen works without one.
    - App home page / privacy policy links: fill them in after B6, when the site is live:
      `<site>` and `<site>/privacy-policy`. Leave Terms of Service empty.
-   - Click **Save**, then publish.
+   - Click **Save**. **Publish app** stays greyed out until the home page and privacy policy links are
+     filled in, which needs the site from B6. Until then: **Audience → Test users → + Add users** and add
+     the Gmail accounts you test with (up to 100), and carry on. Right after B6, fill in the two links, add
+     `<firebase-project-id>.web.app` to Authorised domains, **Save**, then **Audience → Publish app**.
+     This must be done before Part C, or testers and the Play reviewer cannot sign in.
    - Scopes: only the default `openid`, `email` and `profile`. Add no others; then Google needs no review.
    - **Audience / Publishing status → Publish app** (to **In production**). While it is in "Testing", only
      listed test users can sign in.
@@ -267,6 +271,10 @@ npx firebase-tools deploy --only hosting
    It prints **Hosting URL: https://<firebase-project-id>.web.app**. That is `<site>`. Then `cd ..`.
 4. Open `<site>/privacy-policy` and `<site>/delete-account` in a browser. Both must load. Play Console needs
    both links.
+5. **Now publish Google sign-in** (B3 left it in Testing): Google Cloud → **Google Auth Platform →
+   Branding** → Application home page `<site>`, privacy policy link `<site>/privacy-policy`, **+ Add
+   domain** `<firebase-project-id>.web.app` → **Save**. Then **Audience → Publish app → Confirm**. It must
+   say **In production**.
 
 ### B7. Make yourself the super admin
 
