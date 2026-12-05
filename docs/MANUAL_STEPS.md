@@ -136,8 +136,11 @@ Firebase created a Google Cloud project with the same name. Use it.
    - First check the project name at the top left is your Firebase project (**Ghauri Town Services**), not
      another project. Clients made in a different project make Google sign-in fail later.
    - Name `Supabase (web)`. Leave **Authorised JavaScript origins** empty.
-   - **Authorised redirect URIs** → **Add URI** → type this, with your project ref, and nothing before
-     `https` (no bullet, no space):
+   - **Authorised redirect URIs** → **Add URI** → type the address below, but replace `<ref>` (including
+     the `<` `>`) with your own project code: Supabase → **Project Settings → Data API → Project URL**, the
+     part between `https://` and `.supabase.co`. Nothing before `https` (no bullet, no space). If Google
+     says "The attempted action failed" right after creating the consent screen, wait 2 minutes, reload
+     and try again.
 
 ```
 https://<ref>.supabase.co/auth/v1/callback
